@@ -16,7 +16,12 @@ public final class TripleTapController {
     private static Object trackedWorld, trackedPlayer;
     private TripleTapController() {}
     public static void toggleArmed() {
-        if(!TripleTapConfig.data.enabled){disarm();return;}
+        // The arm key is the primary activation control: enable the module first,
+        // then arm it. Previously the default enabled=false made the key a no-op.
+        if(!TripleTapConfig.data.enabled){
+            TripleTapConfig.data.enabled=true;
+            TripleTapConfig.save();
+        }
         if(state==State.IDLE||state==State.ABORTED){clearTarget();state=State.ARMED;}else disarm();
     }
     public static void captureTarget(MinecraftClient client,LivingEntity candidate) {
