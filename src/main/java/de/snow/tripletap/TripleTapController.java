@@ -21,9 +21,9 @@ public final class TripleTapController {
     }
     public static void captureTarget(MinecraftClient client,LivingEntity candidate) {
         if(!TripleTapConfig.data.enabled||state==State.IDLE||state==State.ABORTED||client.player==null||client.world==null
-                ||candidate==client.player||candidate.getWorld()!=client.world||!candidate.isAlive())return;
+                ||candidate==client.player||candidate.getEntityWorld()!=client.world||!candidate.isAlive())return;
         if(state!=State.ARMED&&state!=State.TARGET_LOCKED&&state!=State.PART1_TRACKING&&state!=State.PART2_TRACKING)return;
-        clearTarget();target=candidate;previousPosition=candidate.getPos();velocityEstimate=candidate.getVelocity();
+        clearTarget();target=candidate;previousPosition=candidate.getEntityPos();velocityEstimate=candidate.getVelocity();
         predictedPosition=previousPosition;targetAge=airborneTicks=phaseTicks=0;wasAirborne=!candidate.isOnGround();state=State.TARGET_LOCKED;
     }
     public static void tick(MinecraftClient client) {
@@ -42,10 +42,10 @@ public final class TripleTapController {
     }
     private static void tickInternal(MinecraftClient client) {
         if(!TripleTapConfig.data.enabled){disarm();return;} if(target==null)return;
-        if(client.player==null||client.world==null||target.getWorld()!=client.world||!target.isAlive()||target.isRemoved()){
+        if(client.player==null||client.world==null||target.getEntityWorld()!=client.world||!target.isAlive()||target.isRemoved()){
             clearTarget();state=State.ARMED;return;
         }
-        targetAge++;phaseTicks++;Vec3d current=target.getPos(),instant=current.subtract(previousPosition);
+        targetAge++;phaseTicks++;Vec3d current=target.getEntityPos(),instant=current.subtract(previousPosition);
         if(!finite(current)||instant.lengthSquared()>64){velocityEstimate=Vec3d.ZERO;predictedPosition=current;}
         else {
             Vec3d measured=instant;if(measured.lengthSquared()>2.25)measured=measured.normalize().multiply(1.5);
@@ -56,10 +56,10 @@ public final class TripleTapController {
             predictedPosition=current.add(velocityEstimate.multiply(horizon));
         }
         previousPosition=current;
-        if(state==State.PART1_TRACKING)positionPlan=TripleTapPositionPlanner.plan(client.world,client.player.getPos(),predictedPosition,TripleTapConfig.data,TripleTapPositionPlanner.Phase.PART1);
-        else if(state==State.PART2_TRACKING)positionPlan=TripleTapPositionPlanner.plan(client.world,client.player.getPos(),predictedPosition,TripleTapConfig.data,TripleTapPositionPlanner.Phase.PART2);
+        if(state==State.PART1_TRACKING)positionPlan=TripleTapPositionPlanner.plan(client.world,client.player.getEntityPos(),predictedPosition,TripleTapConfig.data,TripleTapPositionPlanner.Phase.PART1);
+        else if(state==State.PART2_TRACKING)positionPlan=TripleTapPositionPlanner.plan(client.world,client.player.getEntityPos(),predictedPosition,TripleTapConfig.data,TripleTapPositionPlanner.Phase.PART2);
         else positionPlan=null;
-        chaseGuidance=positionPlan==null?null:TripleTapChasePlanner.plan(client.player.getPos(),client.player.getYaw(),positionPlan.approachPosition(),TripleTapConfig.data.chase);
+        chaseGuidance=positionPlan==null?null:TripleTapChasePlanner.plan(client.player.getEntityPos(),client.player.getYaw(),positionPlan.approachPosition(),TripleTapConfig.data.chase);
         boolean tracking=state==State.PART1_TRACKING||state==State.PART2_TRACKING;
         net.minecraft.util.math.BlockPos locked=TripleTapCrystalController.lockedBase();
         if(positionPlan!=null&&locked!=null&&TripleTapCrystalController.lockedPhase()==positionPlan.phase()){
@@ -97,7 +97,7 @@ public final class TripleTapController {
     private static void finishSequence(){clearTarget();state=State.ARMED;}
     public static void onTotemPop(net.minecraft.entity.Entity entity){
         if(TripleTapTotemTracker.accepts(TripleTapConfig.data.totemHit,state==State.PART1_TRACKING,
-                entity!=null&&target!=null&&entity==target&&entity.getWorld()==target.getWorld())){totemPopObserved=true;totemPopCount++;}
+                entity!=null&&target!=null&&entity==target&&entity.getEntityWorld()==target.getEntityWorld())){totemPopObserved=true;totemPopCount++;}
     }
     public static boolean totemPopObserved(){return totemPopObserved;}
     public static int totemPopCount(){return totemPopCount;}
