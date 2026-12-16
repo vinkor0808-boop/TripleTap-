@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.util.ActionResult;
+import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -43,6 +44,13 @@ public final class TripleTapClient implements ClientModInitializer {
             }
             while (armModule.wasPressed()) {
                 TripleTapController.toggleArmed();
+                // Give immediate in-game feedback; arming alone does not select a target.
+                if (client.player != null) {
+                    boolean armed = TripleTapController.isArmed();
+                    client.player.sendMessage(Text.literal(armed
+                            ? "[TripleTap] ARMED — left-click a living target to lock it."
+                            : "[TripleTap] DISARMED"), true);
+                }
             }
         });
     }
