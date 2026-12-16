@@ -90,7 +90,7 @@ public final class TripleTapScreen extends Screen {
         ctx.drawText(textRenderer,"TOTEM: "+(TripleTapController.totemPopObserved()?"POP x"+TripleTapController.totemPopCount():"—"),left+250,top+29,TripleTapController.totemPopObserved()?0xFF79D69A:0xFF9A9DA8,false);
         TripleTapPositionPlanner.Plan plan=TripleTapController.positionPlan();
         String planText=plan==null?"PLAN: waiting for target":"PLAN: "+plan.crystalBase().getX()+" "+plan.crystalBase().getY()+" "+plan.crystalBase().getZ();
-        ctx.drawText(textRenderer,textRenderer.trimToWidth(Text.literal(planText),PANEL_W-32),left+16,top+48,0xFFE7E8ED,false);
+        ctx.drawText(textRenderer,textRenderer.trimToWidth(planText,PANEL_W-32),left+16,top+48,0xFFE7E8ED,false);
         TripleTapChasePlanner.Guidance chase=TripleTapController.chaseGuidance();
         String chaseText=chase==null?"CHASE: no guidance":(chase.inPosition()?"CHASE: in position":String.format(java.util.Locale.ROOT,"CHASE: %.1f blocks",chase.distance()));
         ctx.drawText(textRenderer,chaseText,left+16,top+64,0xFF9A9DA8,false);
