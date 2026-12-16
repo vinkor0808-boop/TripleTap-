@@ -26,10 +26,10 @@ public final class TripleTapClient implements ClientModInitializer {
                 "key.tripletap.arm", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT,
                 KeyBinding.Category.MISC));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient && player == net.minecraft.client.MinecraftClient.getInstance().player
+            if (world.isClient() && player == net.minecraft.client.MinecraftClient.getInstance().player
                     && entity instanceof LivingEntity living) {
                 TripleTapController.captureTarget(net.minecraft.client.MinecraftClient.getInstance(), living);
-            } else if (world.isClient && player == net.minecraft.client.MinecraftClient.getInstance().player
+            } else if (world.isClient() && player == net.minecraft.client.MinecraftClient.getInstance().player
                     && entity instanceof EndCrystalEntity crystal) {
                 TripleTapCrystalController.onManualAttack(net.minecraft.client.MinecraftClient.getInstance(),
                         crystal, TripleTapController.target(), TripleTapConfig.data);
