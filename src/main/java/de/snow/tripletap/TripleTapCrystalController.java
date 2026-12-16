@@ -51,26 +51,26 @@ public final class TripleTapCrystalController {
         status=Status.CRYSTAL_READY;
         if(!config.autoBreakCrystal||breakAttempted||target==null||!target.isAlive())return;
         if(!aligned){status=Status.WAITING_FOR_ALIGNMENT;return;}
-        Vec3d pos=activeCrystal.getPos();if(target.getPos().squaredDistanceTo(pos)>36){status=Status.WAITING_FOR_TARGET_RANGE;return;}
+        Vec3d pos=activeCrystal.getEntityPos();if(target.getEntityPos().squaredDistanceTo(pos)>36){status=Status.WAITING_FOR_TARGET_RANGE;return;}
         if(p.getEyePos().squaredDistanceTo(pos)>MAX_ATTACK_DISTANCE_SQUARED){status=Status.OUT_OF_ATTACK_REACH;return;}
         beginAttack(target,config);c.interactionManager.attackEntity(p,activeCrystal);
     }
     public static void onManualAttack(MinecraftClient c,EndCrystalEntity crystal,net.minecraft.entity.LivingEntity target,TripleTapConfig.Data config){
         if(c==null||c.player==null||c.world==null||crystal==null||crystal!=activeCrystal||breakAttempted||target==null||!target.isAlive()
-                ||target.getWorld()!=c.world||c.player.getEyePos().squaredDistanceTo(crystal.getPos())>MAX_ATTACK_DISTANCE_SQUARED
-                ||target.getPos().squaredDistanceTo(crystal.getPos())>36)return;
+                ||target.getEntityWorld()!=c.world||c.player.getEyePos().squaredDistanceTo(crystal.getEntityPos())>MAX_ATTACK_DISTANCE_SQUARED
+                ||target.getEntityPos().squaredDistanceTo(crystal.getEntityPos())>36)return;
         beginAttack(target,config);
     }
     private static void beginAttack(net.minecraft.entity.LivingEntity target,TripleTapConfig.Data config){
         targetEffectiveHealthBefore=target.getHealth()+target.getAbsorptionAmount();targetEntityId=target.getId();
-        verificationTarget=target;verificationWorld=target.getWorld();breakAttempted=true;verifyTicks=0;
+        verificationTarget=target;verificationWorld=target.getEntityWorld();breakAttempted=true;verifyTicks=0;
         status=config.verifyHit?Status.BREAKING:Status.ATTACK_SENT;
     }
     public static boolean attackIssued(){return breakAttempted;}
     public static boolean attackResolved(){return breakAttempted&&status!=Status.BREAKING;}
     public static void verify(net.minecraft.entity.LivingEntity target){
         if(status!=Status.BREAKING)return;verifyTicks++;
-        if(target==null||target!=verificationTarget||target.getId()!=targetEntityId||target.getWorld()!=verificationWorld)status=Status.HIT_UNCONFIRMED;
+        if(target==null||target!=verificationTarget||target.getId()!=targetEntityId||target.getEntityWorld()!=verificationWorld)status=Status.HIT_UNCONFIRMED;
         else if(!target.isAlive()||(target.getHealth()+target.getAbsorptionAmount())<targetEffectiveHealthBefore-.001f)status=Status.DAMAGE_OBSERVED;
         else if(verifyTicks>=VERIFY_TIMEOUT_TICKS)status=Status.HIT_UNCONFIRMED;
     }
@@ -79,7 +79,7 @@ public final class TripleTapCrystalController {
         Box area=new Box(base).expand(1,2,1);
         return c.world.getEntitiesByType(TypeFilter.instanceOf(EndCrystalEntity.class),area,
                 crystal->crystal.isAlive()&&crystal.getBlockPos().getY()>=base.getY()+1).stream()
-                .min(java.util.Comparator.comparingDouble(crystal->crystal.getPos().squaredDistanceTo(Vec3d.ofCenter(base)))).orElse(null);
+                .min(java.util.Comparator.comparingDouble(crystal->crystal.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(base)))).orElse(null);
     }
     private static int findItem(ClientPlayerEntity p,net.minecraft.item.Item item){for(int i=0;i<9;i++)if(p.getInventory().getStack(i).isOf(item))return i;return -1;}
     private static void restore(MinecraftClient c){if(originalSlot>=0&&slotOwner!=null)slotOwner.getInventory().setSelectedSlot(originalSlot);originalSlot=-1;slotOwner=null;}
