@@ -39,7 +39,7 @@ public final class TripleTapScreen extends Screen {
         row=number(left,firstY,row,"View max speed (deg/s)",()->TripleTapConfig.data.viewSpeed,v->TripleTapConfig.data.viewSpeed=v,10,0,2000);
         totalRows=row;
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"),b->TripleTapConfig.save()).dimensions(width/2-170,height-31,110,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Defaults"),b->{TripleTapConfig.resetDefaults();clearAndInit();}).dimensions(width/2-55,height-31,110,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Defaults"),b->{TripleTapConfig.resetDefaults();rebuildScreen();}).dimensions(width/2-55,height-31,110,20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"),b->close()).dimensions(width/2+60,height-31,110,20).build());
     }
     private int toggle(int left,int firstY,int row,String name,BoolGetter getter,BoolSetter setter){
@@ -48,8 +48,8 @@ public final class TripleTapScreen extends Screen {
     private int number(int left,int firstY,int row,String name,DoubleSupplier getter,DoubleConsumer setter,double step,double min,double max){
         int y=firstY+(row-scroll)*ROW_H;numberRows.add(new NumberRow(row,name,getter));
         if(row>=scroll&&row<scroll+VISIBLE_ROWS){
-            addDrawableChild(ButtonWidget.builder(Text.literal("−"),b->{setter.accept(clamp(getter.getAsDouble()-step,min,max));TripleTapConfig.save();clearAndInit();}).dimensions(left+PANEL_W-100,y,28,20).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("+"),b->{setter.accept(clamp(getter.getAsDouble()+step,min,max));TripleTapConfig.save();clearAndInit();}).dimensions(left+PANEL_W-66,y,28,20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("−"),b->{setter.accept(clamp(getter.getAsDouble()-step,min,max));TripleTapConfig.save();rebuildScreen();}).dimensions(left+PANEL_W-100,y,28,20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("+"),b->{setter.accept(clamp(getter.getAsDouble()+step,min,max));TripleTapConfig.save();rebuildScreen();}).dimensions(left+PANEL_W-66,y,28,20).build());
         }return row+1;
     }
     private static double clamp(double v,double min,double max){return Math.max(min,Math.min(max,v));}
@@ -78,9 +78,9 @@ public final class TripleTapScreen extends Screen {
         super.render(ctx,mouseX,mouseY,delta);ctx.drawText(textRenderer,"Movement is opt-in and yields to manual keys  |  Placement/detonation opt-in",left+18,height-17,0xFF9A9DA8,false);
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
-        scroll=Math.max(0,Math.min(Math.max(0,totalRows-VISIBLE_ROWS),scroll-(int)Math.signum(vertical)*3));clearAndInit();return true;
+        scroll=Math.max(0,Math.min(Math.max(0,totalRows-VISIBLE_ROWS),scroll-(int)Math.signum(vertical)*3));rebuildScreen();return true;
     }
-    private void clearAndInit(){clearChildren();init();}
+    private void rebuildScreen(){clearChildren();init();}
     @Override public void close(){TripleTapConfig.save();if(client!=null)client.setScreen(null);}
     private record NumberRow(int row,String name,DoubleSupplier value){}
     @FunctionalInterface private interface BoolGetter{boolean get();}
